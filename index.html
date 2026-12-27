@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arthur Javier, machine design</title>
+<link rel="canonical" href="https://arthurgwapo.github.io/portfolio/">
+<meta property="og:url" content="https://arthurgwapo.github.io/portfolio/">
+<meta name="description" content="Arthur Jay C. Javier designs machines in Fusion 360 and builds the electronics inside them. Take his wind turbine apart in 3D and read why each part is the way it is.">
+<meta name="theme-color" content="#0b1b33">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arthur Javier, machine design">
+<meta property="og:description" content="Take my wind turbine apart in 3D and read why each part is the way it is.">
+<meta property="og:image" content="https://arthurgwapo.github.io/portfolio/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A white vertical-axis wind turbine rotor standing in a field in the evening">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Arthur Jay C. Javier","jobTitle":"Machine designer","affiliation":{"@type":"CollegeOrUniversity","name":"Visayas State University"},"knowsAbout":["Fusion 360","ESP32","Arduino","Python","C++"],"sameAs":["https://www.linkedin.com/in/arthur-jay-javier-132ba63bb","https://github.com/arthurgwapo"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800&family=Sofia+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js"}}</script>
+</head>
+<body class="swap">
+<a class="skip" href="#hire">Skip to contact</a>
+<canvas id="view" role="img" aria-label="3D model"></canvas>
+<svg id="dims" aria-hidden="true"></svg>
+<div id="veil"></div>
+<div id="tip" aria-hidden="true"></div>
+<p id="load" role="status">Loading the 3D model</p>
+
+<header>
+<a class="me" href="#top">Arthur Jay C. Javier</a>
+<nav aria-label="Machines" id="tabs"></nav>
+<button id="motion" type="button">Pause<span> motion</span></button>
+<a class="hire" href="#hire">Hire me</a>
+</header>
+<button id="next" type="button"><span>Next: <b></b></span></button>
+<nav id="rail" aria-label="Parts of this machine"></nav>
+
+<main id="top">
+<noscript><style>main{opacity:1!important}#load{display:none}</style></noscript>
+<div id="story"><section class="hero"><div class="text"><h1>I design machines, down to the last part.</h1><p>Loading the 3D model.</p></div></section></div>
+<section id="pick" aria-label="Choose the next machine"></section>
+<div class="info">
+<section><h2>What I can do for you</h2><ul id="services"></ul></section>
+<section class="about"><h2>About me</h2><div id="about"></div></section>
+<section class="contact" id="hire">
+<h2 id="ch" tabindex="-1">Send me the part, the sketch or the problem.</h2>
+<p>Tell me what it must do, the size limits and when you need it. I'll reply with questions, a clear scope and a price.</p>
+<p class="mail"><a href="mailto:24-1-01500@vsu.edu.ph?subject=A%20project%20for%20you">24-1-01500@vsu.edu.ph</a></p>
+<button id="copy" type="button">Copy my email</button> <span id="said" role="status"></span>
+<ul class="links" aria-label="My accounts">
+<li><a href="https://www.linkedin.com/in/arthur-jay-javier-132ba63bb" target="_blank" rel="me noopener">LinkedIn</a></li>
+<li><a href="https://github.com/arthurgwapo" target="_blank" rel="me noopener">GitHub</a></li>
+</ul>
+</section>
+</div>
+</main>
+
+<aside id="card" hidden aria-live="polite"><h2></h2><p></p><button type="button" id="why">Why I made it this way</button><button type="button" id="back">Back to the machine</button><small>Drag to turn it</small></aside>
+
+<script src="models/vawt.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
