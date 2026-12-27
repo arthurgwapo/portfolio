@@ -43,7 +43,7 @@ if (window.WebGL2RenderingContext) document.documentElement.classList.add('gl');
 
 <div class="sky" aria-hidden="true"><canvas id="scene"></canvas></div>
 
-<header class="bar"><a class="me" href="../">Arthur Jay C. Javier</a><nav aria-label="Projects"><a href="../">Wind turbine</a><a href="../soladry/">SolaDry</a><a href="../flazma/" aria-current="page">FLAZMA</a></nav><button id="motion" type="button">Pause<span> motion</span></button><a class="hire" href="#contact">Contact</a></header>
+<header class="bar"><a class="back" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Main page</a><nav aria-label="Projects"><a href="../">Wind turbine</a><a href="../soladry/">SolaDry</a><a href="../flazma/" aria-current="page">FLAZMA</a></nav><button id="motion" type="button">Pause<span> motion</span></button><a class="hire" href="#contact">Contact</a></header>
 
 <main>
   <section class="stop opening waits" id="top" data-s="0">
@@ -111,6 +111,17 @@ if (window.WebGL2RenderingContext) document.documentElement.classList.add('gl');
     </div>
   </section>
 
+  <section class="stop machine waits" data-s="4.5">
+    <div class="pin">
+      <div class="words">
+        <h2>This is the machine we designed.</h2>
+        <p>It is a cabinet on wheels, meant to stand near the farm and run on solar power. The screen and controls are on the front.</p>
+        <p>It is a 3D design, and the process inside stays private.</p>
+      </div>
+      <div class="turn" id="turn" role="slider" tabindex="0" aria-label="Turn the machine" aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" hidden><span>Drag to turn it</span></div>
+    </div>
+  </section>
+
   <section class="stop status" data-s="4.85">
     <div class="pin">
       <div class="words">
@@ -135,17 +146,18 @@ if (window.WebGL2RenderingContext) document.documentElement.classList.add('gl');
         <p class="ask">I am Arthur Jay C. Javier, and I lead this project. If you are one of these, or know one, write to me.</p>
         <p><a class="go" href="mailto:24-1-01500@vsu.edu.ph?subject=FLAZMA">Email me about FLAZMA</a></p>
         <p class="mail">24-1-01500@vsu.edu.ph</p>
-        <p>How it works is not public yet. Ask me and I can discuss it privately.</p>
-        <p class="more"><a href="../soladry/">See the SolaDry story</a> <a href="../">See my portfolio</a></p>
+        <p>How it works inside is not public yet. Ask me and I can discuss it privately.</p>
+        <p class="more"><a href="../soladry/">See the SolaDry story</a></p>
       </div>
       <div class="keep" id="keep" hidden>
         <p>No two bolts on this page are the same. The last one you made is yours.</p>
         <button type="button" id="save">Save my bolt as a picture</button>
         <p class="note" id="saved" role="status"></p>
       </div>
+      <a class="home" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back to the main page</a>
       <footer>
         <p>FLAZMA stands for Fertilizer from Air by Solar Plasma. It is a project of team Innov8, six DOST-SEI scholars from Region VIII in STTP+, led by Arthur Jay C. Javier. Pitched at STTP+ Demo Day, General Santos City, 28 November 2026.</p>
-        <p>The storm, field and molecules on this page are illustrations of nature, not of our system.</p>
+        <p>The storm, field and molecules on this page are illustrations of nature. The cabinet is our own design.</p>
         <p>You have reached the end. <a href="#top">Back to the storm</a></p>
       </footer>
     </div>

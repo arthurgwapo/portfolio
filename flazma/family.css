@@ -43,3 +43,11 @@ h1{font-size:clamp(46px,14.4vw,76px)}h2{font-size:clamp(38px,11vw,54px)}
 #next{bottom:12px;font-size:15px}
 #rail{left:0;right:0;gap:2px}#rail button{min-height:22px;padding:14px 0 0;gap:0}#rail span{display:none}#rail i{height:5px;border-radius:0}
 }
+/* the way back to the main page: first thing in the header, and once more, large, at the end of the story */
+.bar .back{display:inline-flex;align-items:center;gap:10px;min-height:50px;margin-right:auto;padding:0 24px 0 16px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap;transition:transform .2s}
+.back svg,.home svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bar .back:hover{transform:scale(1.04)}
+.home{display:flex;align-items:center;justify-content:center;gap:16px;min-height:96px;padding:18px 28px;border-radius:20px;background:var(--ink);color:var(--paper);font:800 clamp(30px,3vw,44px)/1 var(--big);text-decoration:none;text-align:center;transition:transform .2s}
+.home svg{width:32px;height:32px}.home:hover{transform:scale(1.01)}
+.bar .hire{display:inline-flex;align-items:center}#motion span{white-space:pre}[hidden]{display:none!important}
+@media(max-width:860px){.bar .back{min-height:46px;padding:0 16px 0 11px;font-size:16px;gap:6px}.back svg{width:20px;height:20px}.home{min-height:76px}}

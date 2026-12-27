@@ -1,5 +1,5 @@
-// FLAZMA page: a storm over a flooded field. Nature only.
-// One number, "s", says where the visitor is in the story (0 storm, 1 air, 2 rain, 3 price, 4 dawn).
+// FLAZMA page: a storm over a flooded field, and the cabinet we designed standing in it.
+// One number, "s", says where the visitor is in the story (0 storm, 1 air, 2 rain, 3 price, 4 dawn, 4.5 the machine).
 // Scroll sets s, s sets the camera, and only a strike brings light. guide.js does the scrolling.
 import { guide } from './guide.js';
 
@@ -24,6 +24,7 @@ const motionBtn = document.getElementById('motion');
 const strikeBtn = document.getElementById('strike');
 const bar = document.querySelector('.bar');
 const contact = document.getElementById('contact');
+const turnEl = document.getElementById('turn'); // lies over the machine: drag it, or use the left and right keys
 const small = Math.min(innerWidth, innerHeight) < 600;
 const wantsStill = matchMedia('(prefers-reduced-motion: reduce)');
 const roomy = matchMedia('(min-height: 521px)'); // shorter windows scroll like any page (same number in style.css)
@@ -31,7 +32,7 @@ const roomy = matchMedia('(min-height: 521px)'); // shorter windows scroll like 
 /* ---------- the story and its resting places ---------- */
 const parts = [...document.querySelectorAll('.stop')].map((el) => ({ el, words: el.querySelector('.words'), s: +el.dataset.s }));
 const REST = [...parts.map((p) => p.s), 5.05]; // the picture at each resting place
-const AIR = 2, IDEA = 5, LAST = parts.length; // parts that wait for a strike, and the contact part
+const AIR = 2, IDEA = 5, MACHINE = 6, LAST = parts.length; // parts that wait for a strike, and the contact part
 let at = 0, place = 0, still = false, ready = false; // at: 1.5 is halfway between part 1 and part 2; place: the same as s
 const guided = () => root.classList.contains('gl') && roomy.matches;
 const g = root.classList.contains('gl') ? guide({
@@ -39,8 +40,8 @@ const g = root.classList.contains('gl') ? guide({
     const top = el.getBoundingClientRect().top + scrollY;
     return i && guided() ? top + el.firstElementChild.offsetHeight * .6 : top; // a part rests in the middle of its stretch
   }), contact.getBoundingClientRect().top + scrollY],
-  legs: [2.4, 3, 3.5, 2.2, 2.6, 1.7, 1.5],
-  names: ['The storm', 'The air', 'Lightning', 'Rain', 'The price', 'The idea', 'Where we are', 'Contact'],
+  legs: [2.4, 3, 3.5, 2.2, 2.6, 3.2, 2.4, 1.5],
+  names: ['The storm', 'The air', 'Lightning', 'Rain', 'The price', 'The idea', 'The machine', 'Where we are', 'Contact'],
   enabled: guided, quick: () => still, frame: moved,
 }) : null;
 
@@ -53,6 +54,7 @@ function moved(y, u) {
     if (words.dataset.o !== o) { words.dataset.o = o; words.style.opacity = o; }
     words.classList.toggle('off', o !== '' && o < .5);
   });
+  turnEl.classList.toggle('on', !guided() || Math.abs(u - MACHINE) < .15);
   const ground = contact.getBoundingClientRect().top;
   bar.classList.toggle('solid', ground <= 1); root.classList.toggle('ground', guided() && ground < innerHeight - 8);
   if (ready) { wake(); paint(); }
@@ -92,12 +94,20 @@ const U = {
   uPV: { value: new THREE.Matrix4() },
   uInvPV: { value: new THREE.Matrix4() },
   uClouds: { value: null },
+  uClear: { value: 0 },   // 1 while a clearing in the field is open for the machine
+  uTurn: { value: 0 },    // which way the machine faces, for the shade under it
 };
+const SPOT = V(1.7, 0, -3.4); // where the machine stands
+const CUT = 4.32;             // in the dark after "The idea", the view moves to the machine
 
 const COMMON = /* glsl */`
 precision highp float;
-uniform float uTime, uFlash, uLit, uDawn, uGreen, uNitrate, uRain;
+uniform float uTime, uFlash, uLit, uDawn, uGreen, uNitrate, uRain, uClear, uTurn;
 uniform vec3 uBolt;
+const vec2 SPOT = vec2(${SPOT.x.toFixed(2)}, ${SPOT.z.toFixed(2)});
+// how far a place is from the open ground: round the machine, and the way past it
+float line(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
+float fromPath(vec2 p) { return min(line(p, vec2(.7, 2.), SPOT), line(p, vec2(.9, 0.), vec2(.4, -4.4)) + .45); }
 const vec3 VIOLET = vec3(.80, .70, 1.0);
 const vec3 SUN = normalize(vec3(.36, .085, -1.));
 const vec3 SUNLIGHT = vec3(1.0, .93, .80);
@@ -252,7 +262,8 @@ const leafMat = new THREE.ShaderMaterial({
 attribute vec2 tip; varying vec3 vC;
 vec3 leaf(vec3 vP, vec3 n, vec2 vT, float vOwn);
 void main() {
-  vec4 w = modelMatrix * instanceMatrix * vec4(position, 1.);
+  float grow = 1. - uClear * step(fromPath(instanceMatrix[3].xz), 1.35); // no plants in the clearing
+  vec4 w = modelMatrix * instanceMatrix * vec4(position * grow, 1.);
   float gust = sin(uTime * 1.3 + w.x * .5 + w.z * .35) + .5 * sin(uTime * 2.1 + w.x * 1.7);
   w.xz += vec2(.035, .015) * gust * tip.x * tip.x;
   vec3 n = normalize(mat3(instanceMatrix) * normal);
@@ -310,6 +321,13 @@ void main() {
   vec3 light = mix(vec3(.05, .03, .06), vec3(.42, .33, .48), uLit) + boltLight(vP, n, 0.) * 1.3;
   light = mix(light, vec3(.40, .33, .36) + SUNLIGHT * .2, uDawn);
   vec3 c = mix(water, soil * light + mirror * .10, mud);
+  if (uClear > .5) { // firm ground in the clearing, and the soft shade under the machine
+    float firm = 1. - smoothstep(.75, 1.55, fromPath(vP.xz) + (lump - .5) * .9);
+    c = mix(c, soil * (.75 + .5 * noise(vP.xz * 21.)) * light * 1.75, firm);
+    vec2 o = vP.xz - SPOT; float co = cos(uTurn), si = sin(uTurn);
+    float d = length(max(abs(vec2(o.x * co - o.y * si, o.x * si + o.y * co)) - vec2(.33, .30), 0.));
+    c *= 1. - .46 * exp(-d * d * 70.) - .20 * exp(-d * 3.2);
+  }
   gl_FragColor = vec4(haze(c, vP), 1.);
 }`,
 });
@@ -567,7 +585,7 @@ const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
 quad.frustumCulled = false;
 const quadScene = new THREE.Scene(); quadScene.add(quad);
-let bolt, air, atoms, drop, dropAtoms, airGroup;
+let field, bolt, air, atoms, drop, dropAtoms, airGroup;
 const DROP_LAND = V(.17, .02, .10);
 
 function buildWorld() {
@@ -577,7 +595,7 @@ function buildWorld() {
   backdrop.frustumCulled = false; backdrop.renderOrder = 2; scene.add(backdrop);
 
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(400, 200), groundMat);
-  plane.rotation.x = -Math.PI / 2; plane.position.z = -100; plane.renderOrder = 1; scene.add(plane);
+  plane.rotation.x = -Math.PI / 2; plane.position.z = -100; plane.renderOrder = 1; scene.add(plane); field = plane;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(40, 6), soilMat); face.position.y = -3; scene.add(face);
 
   // plants: detailed near the lens, simple far away
@@ -627,6 +645,60 @@ function buildWorld() {
   const rain = new THREE.Mesh(g, rainMat); rain.frustumCulled = false; rain.renderOrder = 4; rain.name = 'rain'; scene.add(rain);
 }
 
+/* ---------- the machine: the outside of our design, doors closed ---------- */
+const stand = new THREE.Group(); stand.position.copy(SPOT); stand.visible = false; scene.add(stand);
+const TALL = 1.54, WIDE = 1.12; // metres to leave room for, whichever way it faces
+const REST_TURN = .34, SIDE_TURN = 1.5; // three-quarter front view at rest, its side as it appears
+const lamp = new THREE.DirectionalLight(0xffeefb, 0), rim = new THREE.DirectionalLight(0xd9c4ff, 0);
+lamp.position.set(SPOT.x + 1.3, 3.6, SPOT.z + 3.4); lamp.target.position.set(SPOT.x, .8, SPOT.z);
+rim.position.set(SPOT.x - 4, 3.2, SPOT.z + .8); rim.target.position.copy(lamp.target.position);
+lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.0006; lamp.shadow.normalBias = .01; lamp.shadow.radius = 3;
+Object.assign(lamp.shadow.camera, { left: -1.2, right: 1.2, top: 1.2, bottom: -1.2, near: .5, far: 8 });
+scene.add(lamp, lamp.target, rim, rim.target);
+renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false;
+let machine = null, risen = 0, drag = 0, push = 0, held = null; // risen: how far the strike has lit it; drag: the visitor's own turn
+
+function dusk() { // a small dusk sky for the machine's paint and metal to reflect
+  const s = new THREE.Scene(), box = (r, g, b, w, h, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
+  };
+  s.background = new THREE.Color(.16, .11, .19);
+  box(2.6, 2.4, 2.8, 5, 6, -7, 3, 5); box(2.2, 2.1, 2.3, 4, 7, 7, 4, 6); box(1.2, 1.1, 1.3, 12, 12, 0, 10, 0); box(.05, .06, .03, 30, 30, 0, -6, 0);
+  const p = new THREE.PMREMGenerator(renderer), t = p.fromScene(s, .03).texture; p.dispose(); return t;
+}
+async function addMachine() { // fetched and drawn once unseen, in small steps and only while the page is at rest
+  const calm = async () => { do await new Promise((r) => setTimeout(r, 50)); while (g.on || busy); };
+  const { loadMachine } = await import('./machine.js'), m = await loadMachine(THREE, 'machine.json');
+  const quiet = { '8fd0ff': ['#efe6fb', '#d3c2ee', .75], '2c66ff': ['#4a4152', null] }; // no blue on this page
+  m.group.traverse(({ material }) => {
+    const q = material && quiet[material.color.getHexString()]; if (!q) return;
+    material.color.set(q[0]); if (q[1]) { material.emissive.set(q[1]); material.emissiveIntensity = q[2]; }
+  });
+  await calm(); m.group.rotation.x = -Math.PI / 2; stand.add(m.group); stand.updateMatrixWorld(true);
+  renderer.setRenderTarget(targets.scene); const compiled = renderer.compileAsync(stand, camera, scene); renderer.setRenderTarget(null); await compiled;
+  await calm(); machine = m; frameMachine(); compose(4.5); renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(targets.scene); renderer.render(scene, camera); renderer.setRenderTarget(null);
+  turnEl.hidden = false; compose(place); wake();
+}
+function placeMachine(s) {
+  const here = s > CUT; U.uClear.value = +(here && !!machine); stand.visible = here && !!machine; field.position.z = here ? -96 : -100;
+  if (!stand.visible) return;
+  const t = clamp((s - CUT) / (4.5 - CUT)), out = clamp((s - 4.5) / .35), away = Math.abs(at - MACHINE);
+  if (!held) { drag += push; push = still || Math.abs(push) < .001 ? 0 : push * .88; if (away > .6) drag = push = 0; }
+  const turn = REST_TURN + (SIDE_TURN - REST_TURN) * Math.pow(1 - t, 1.5) - .3 * out * out + drag * (1 - smooth(.06, .5, away));
+  if (Math.abs(turn - stand.rotation.y) > 1e-4) { stand.rotation.y = U.uTurn.value = turn; renderer.shadowMap.needsUpdate = true; }
+  const degrees = String(Math.round(Math.atan2(Math.sin(drag), Math.cos(drag)) * 180 / Math.PI)); if (turnEl.getAttribute('aria-valuenow') !== degrees) turnEl.setAttribute('aria-valuenow', degrees);
+  const f = U.uFlash.value, on = mix(.07, 1, risen) * smooth(CUT, CUT + .03, s);
+  lamp.intensity = 1.5 * on + f * 1.6; rim.intensity = .9 * on + f * 2.6; scene.environmentIntensity = .62 * on + f * .4;
+}
+const setTurn = (x) => { drag = Math.atan2(Math.sin(x), Math.cos(x)); wake(); };
+turnEl.addEventListener('pointerdown', (e) => { if (e.button) return; held = { id: e.pointerId, x: e.clientX }; push = 0; turnEl.setPointerCapture(e.pointerId); turnEl.classList.add('held'); });
+turnEl.addEventListener('pointermove', (e) => {
+  if (!held || e.pointerId !== held.id) return;
+  const d = (e.clientX - held.x) * 3.6 / Math.max(260, turnEl.clientWidth); held.x = e.clientX; held.t = now(); push = clamp(d, -.05, .05); setTurn(drag + d); if (d) turnEl.classList.add('used');
+});
+for (const n of ['pointerup', 'pointercancel']) turnEl.addEventListener(n, () => { if (!held || now() - held.t > .06) push = 0; held = null; turnEl.classList.remove('held'); wake(); });
+turnEl.addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); push = 0; setTurn(drag + k * .2); } });
+
 /* ---------- drawing: clouds, scene, soft glow, print ---------- */
 const RT = (w, h, o = {}) => new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: THREE.HalfFloatType, depthBuffer: false, ...o });
 const brightMat = flat({ uTex: { value: null }, uStep: { value: new THREE.Vector2() } }, /* glsl */`
@@ -635,13 +707,13 @@ void main() { vec3 c = vec3(0.); for (int i = -1; i < 2; i++) for (int j = -1; j
 const blurMat = flat({ uTex: { value: null }, uStep: { value: new THREE.Vector2() } }, /* glsl */`
 varying vec2 vUv; uniform sampler2D uTex; uniform vec2 uStep;
 void main() { vec3 c = texture2D(uTex, vUv).rgb * .227; c += (texture2D(uTex, vUv + uStep * 1.385).rgb + texture2D(uTex, vUv - uStep * 1.385).rgb) * .316; c += (texture2D(uTex, vUv + uStep * 3.231).rgb + texture2D(uTex, vUv - uStep * 3.231).rgb) * .0703; gl_FragColor = vec4(c, 1.); }`);
-const printMat = flat({ uTex: { value: null }, uA: { value: null }, uB: { value: null }, uC: { value: null }, uDim: { value: 0 }, uShade: { value: 0 }, uSide: { value: 0 }, uFoot: { value: .62 }, uTall: { value: 0 } }, /* glsl */`
-varying vec2 vUv; uniform sampler2D uTex, uA, uB, uC; uniform float uDim, uShade, uSide, uFoot, uTall;
+const printMat = flat({ uTex: { value: null }, uA: { value: null }, uB: { value: null }, uC: { value: null }, uDim: { value: 0 }, uShade: { value: 0 }, uSide: { value: 0 }, uFoot: { value: .62 }, uTall: { value: 0 }, uTop: { value: new THREE.Vector2(.32, .72) } }, /* glsl */`
+varying vec2 vUv; uniform sampler2D uTex, uA, uB, uC; uniform float uDim, uShade, uSide, uFoot, uTall; uniform vec2 uTop;
 void main() {
   vec3 c = texture2D(uTex, vUv).rgb + texture2D(uA, vUv).rgb * .22 + texture2D(uB, vUv).rgb * .20 + texture2D(uC, vUv).rgb * .22;
   vec2 q = vUv - .5; c *= 1. - dot(q, q) * .55; c *= 1. - uDim;
   // a quiet corner for the words
-  float corner = (1. - smoothstep(.32, .72, vUv.y)) * mix(1. - smoothstep(.22, .62, vUv.x), 1., uTall);
+  float corner = (1. - smoothstep(uTop.x, uTop.y, vUv.y)) * mix(1. - smoothstep(.22, .62, vUv.x), 1., uTall);
   c *= 1. - uShade * corner;
   c *= 1. - uSide * smoothstep(.48, .74, vUv.x) * smoothstep(.24, .42, vUv.y) * (1. - smoothstep(.66, .86, vUv.y));
   c *= 1. - uFoot * (1. - smoothstep(.02, .17, vUv.y)); // and a quiet floor for the progress bar
@@ -697,23 +769,39 @@ const PATH = [
   [5.05, [.4, 1.18, -4.7], [6, 3.0, -40], 0, 0],
 ];
 // One smooth curve through all the views: it never overshoots a view, and never stops between two of them.
-const TRACK = PATH.map(([, e, l, x, y]) => [...e, ...l, x, y]), SLOPE = TRACK.map((v, i) => v.map((_, c) => {
+const curve = (PATH) => { const TRACK = PATH.map(([, e, l, x, y]) => [...e, ...l, x, y]), SLOPE = TRACK.map((v, i) => v.map((_, c) => {
   const a = i ? (v[c] - TRACK[i - 1][c]) / (PATH[i][0] - PATH[i - 1][0]) : null, b = TRACK[i + 1] ? (TRACK[i + 1][c] - v[c]) / (PATH[i + 1][0] - PATH[i][0]) : null;
   if (a === null || b === null) return a ?? b;
   return a * b <= 0 ? 0 : 2 * a * b / (a + b);
-}));
-const shot = TRACK[0].slice(), eye = V(), aim = V();
+})); return { PATH, TRACK, SLOPE }; };
+const STORY = curve(PATH); let past = STORY; // past: up to the machine, then on past it
+// Stand the machine whole and large in the room the words leave free: beside them, or above them on a phone.
+const free = { low: 0 };
+function frameMachine() {
+  const { el, words } = parts[MACHINE], pin = el.firstElementChild.getBoundingClientRect(), r = words.getBoundingClientRect(), w = view.w, h = view.h, gut = clamp(w * .034, 14, 60);
+  const right = r.right - pin.left, top = r.top - pin.top, side = w - right > 270 && w > h, foot = guided() ? (w > 860 ? 116 : 70) : 20, hint = 30;
+  const x0 = side ? right + 20 : 14, x1 = side ? w - gut : w - 14, y0 = w > 860 ? 86 : 64, y1 = Math.max(y0 + 120, (side ? h - foot : top - 8) - hint);
+  Object.assign(turnEl.style, { left: x0 + 'px', width: x1 - x0 + 'px', top: y0 + 'px', height: y1 + hint - y0 + 'px' });
+  const scale = Math.min((y1 - y0) / (TALL * 1.12), (x1 - x0) / (WIDE * 1.15)), D = Math.max(2.3, h / (2 * Math.tan(Math.PI * 25 / 180) * scale)), A = .24;
+  const from = (k, up) => { const e = [SPOT.x - Math.sin(A) * D * k, 1.3 + up, SPOT.z + Math.cos(A) * D * k], c = [SPOT.x, TALL / 2, SPOT.z], n = 40 / D; return [e, c.map((v, i) => e[i] + (v - e[i]) * n)]; };
+  const shift = [.5 - (x0 + x1) / 2 / w, .5 - (y0 + y1) / 2 / h], on = PATH.slice(-2).map(([s, e, [x, y, z]]) => [s, e, [x + (w > h ? 0 : 7), y, z], 0, 0]);
+  past = curve([[CUT, ...from(1.22, .12), ...shift], [4.5, ...from(1, 0), ...shift], ...on]);
+  free.low = side ? 0 : 1 - y1 / h; // the shade behind the words starts under the machine
+}
+const shot = STORY.TRACK[0].slice(), eye = V(), aim = V();
 function placeCamera(s) {
+  const late = s > CUT && !!machine, { PATH, TRACK, SLOPE } = late ? past : STORY;
   let i = 0; while (i < PATH.length - 2 && s > PATH[i + 1][0]) i++;
   const h = PATH[i + 1][0] - PATH[i][0], t = clamp((s - PATH[i][0]) / h), t2 = t * t, t3 = t2 * t;
   for (let c = 0; c < shot.length; c++) shot[c] = (2 * t3 - 3 * t2 + 1) * TRACK[i][c] + (t3 - 2 * t2 + t) * h * SLOPE[i][c] + (3 * t2 - 2 * t3) * TRACK[i + 1][c] + (t3 - t2) * h * SLOPE[i + 1][c];
   const w = view.w, high = view.h, wide = w / high > 1;
   camera.position.copy(eye.set(shot[0], shot[1], shot[2])); aim.set(shot[3], shot[4], shot[5]);
   // narrow frames: wet lane to the right of the words, and later keep the sun in view
-  if (!wide) aim.x += 7 * smooth(3.4, 4.1, s) - 5 * (1 - smooth(.2, .9, s));
+  if (!wide && !late) aim.x += 7 * smooth(3.4, 4.1, s) - 5 * (1 - smooth(.2, .9, s));
   camera.lookAt(aim);
   camera.aspect = w / high;
-  if (wide) camera.setViewOffset(w, high, shot[6] * w, 0, w, high);
+  if (late) camera.setViewOffset(w, high, shot[6] * w, shot[7] * high, w, high);
+  else if (wide) camera.setViewOffset(w, high, shot[6] * w, 0, w, high);
   else camera.setViewOffset(w, high, 0, shot[7] * high, w, high);
 }
 
@@ -759,12 +847,15 @@ function setWeather(s) {
   U.uGreen.value = smooth(2.63, 2.90, s) * (1 - .85 * smooth(3.05, 3.35, s)) + .95 * smooth(3.7, 4.15, s);
   U.uNitrate.value = smooth(2.57, 2.70, s) * (1 - smooth(3.0, 3.25, s));
   U.uRain.value = smooth(1.98, 2.2, s) * (1 - smooth(2.98, 3.25, s));
-  U.uDawn.value = smooth(3.72, 4.1, s);
+  const near = s > CUT && machine ? 1 - smooth(4.52, 4.74, s) : 0; // dusk while we stand at the machine
+  U.uDawn.value = smooth(3.72, 4.1, s) * (1 - .45 * near);
   scene.getObjectByName('rain').visible = U.uRain.value > .01;
   printMat.uniforms.uTall.value = view.w > view.h ? 0 : 1;
   printMat.uniforms.uShade.value = (view.w > view.h ? .5 : .55) * (1 - smooth(.3, .8, s)) + .68 * smooth(3.5, 4, s);
   printMat.uniforms.uSide.value = view.w > view.h ? .6 * smooth(2.6, 2.86, s) * (1 - smooth(2.92, 3.1, s)) : 0;
   printMat.uniforms.uDim.value = .42 * smooth(3.0, 3.3, s) * (1 - smooth(3.45, 3.75, s));
+  if (machine) printMat.uniforms.uDim.value += s > CUT ? Math.max(1 - smooth(CUT, CUT + .05, s), .5 * near * (1 - risen)) : smooth(4.19, CUT - .005, s); // dark for a breath, then the strike
+  const low = near * +(free.low > 0); printMat.uniforms.uTop.value.set(mix(.32, free.low - .12, low), mix(.72, free.low + .02, low));
 }
 
 /* ---------- strikes ---------- */
@@ -773,6 +864,7 @@ const SPOTS = {
   field: { from: [5, 0, -4], at: [.5, 0, -46], thick: .085, limbs: 9 },
   air: { from: [2, 0, 0], at: [3.2, 0, -36], thick: .05, limbs: 7 },
   dawn: { from: [4, 0, 0], at: [5, 0, -60], thick: .10, limbs: 8 },
+  machine: { from: [-3, 0, 0], at: [innerWidth > innerHeight ? 0 : 5, 0, -44], thick: .085, limbs: 8 },
 };
 let struck = -99, lastSeed = 7, last = 'field', lit = 0;
 const now = () => performance.now() / 1000;
@@ -810,9 +902,10 @@ function lightNow(t) { // one soft rise, one slow fall
   bolt.visible = shown > .002;
   if (struck > 0) lit = Math.max(lit, smooth(0, soft ? 1.4 : .5, age));
   U.uLit.value = lit;
+  if (at < 5.35) risen = 0; else if (done.has('machine')) risen = last === 'machine' ? Math.max(risen, smooth(0, soft ? 1.6 : .5, age)) : 1;
 }
 // which bolt, where on the way it falls, the part whose heading it wakes
-const TRIGGERS = [['field', .04, 0], ['air', 1.54, AIR], ['dawn', 4.32, IDEA]];
+const TRIGGERS = [['field', .04, 0], ['air', 1.54, AIR], ['dawn', 4.32, IDEA], ['machine', 5.62, MACHINE]];
 const done = new Set(); let opened = Infinity;
 function checkTriggers(t) {
   for (const [kind, from, part] of TRIGGERS) {
@@ -839,13 +932,14 @@ function resize() {
   if (targets) dropTargets(targets);
   targets = makeTargets(view.w * dpr, view.h * dpr, 2); cloudMat.uniforms.uSteps.value = STEPS[level];
   boltMat.uniforms.uPixel.value = 2 * Math.tan(Math.PI * 25 / 180) / (view.h * dpr);
+  if (machine) frameMachine();
 }
 
 /* ---------- frame ---------- */
 let looping = false, busy = false, before = 0, dirty = 0, slow = .016, frames = -30, painted = -1;
 const covered = () => contact.getBoundingClientRect().top <= 0;
 function wake() { dirty = 3; if (!looping && ready && !document.hidden) { looping = true; requestAnimationFrame(loop); } }
-function compose(s) { placeCamera(s); setWeather(s); placeAir(s); placeDrop(s); }
+function compose(s) { placeCamera(s); setWeather(s); placeAir(s); placeDrop(s); placeMachine(s); }
 function paint() { // at most once per screen refresh
   const refresh = document.timeline.currentTime; if (refresh === painted || busy || covered()) return; painted = refresh;
   const t = now(), real = t - before; before = t;
@@ -891,7 +985,7 @@ async function warmUp() {
   outside.add(new THREE.Mesh(quad.geometry, printMat));
   renderer.setRenderTarget(targets.scene); const jobs = [renderer.compileAsync(scene, camera), renderer.compileAsync(inside, quadCam)];
   renderer.setRenderTarget(null); jobs.push(renderer.compileAsync(outside, quadCam));
-  await Promise.all(jobs);
+  await Promise.all(jobs); scene.environment = dusk(); await breathe();
   for (const s of [1.7, 2.1, 2.7, 0]) {
     compose(s); bolt.visible = airGroup.visible = drop.visible = scene.getObjectByName('rain').visible = s > 0;
     draw(targets); await breathe();
@@ -919,4 +1013,6 @@ try {
   });
   before = now(); opened = before + 1.1; ready = true; // the first bolt falls by itself soon after the field appears
   root.classList.add('ready'); wake();
+  document.fonts?.ready.then(() => { if (machine) { frameMachine(); wake(); } });
+  setTimeout(() => later(() => addMachine().catch((e) => console.warn('The 3D model did not load, so the words stand alone.', e))), 2600);
 } catch (e) { console.error(e); noScene(); }
