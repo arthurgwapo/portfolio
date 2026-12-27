@@ -1,5 +1,5 @@
 // The engine: one page scroll takes one machine apart. builds.js holds the words and the stage directions.
-import { ORDER, BUILDS, SERVICES, ABOUT } from './builds.js';
+import { ORDER, BUILDS, PROJECTS, SERVICES, ABOUT } from './builds.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, body = document.body;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, RAD = Math.PI / 180;
@@ -12,7 +12,7 @@ const story = $('#story'), pick = $('#pick'), info = $('.info'), rail = $('#rail
 
 $('#services').innerHTML = SERVICES.map(([h, p, see, to]) => `<li><h3>${h}</h3><div><p>${p}</p>${BUILDS[to?.split('/')[0]] ? `<a class="see" href="#${to}">${see}</a>` : ''}</div></li>`).join('');
 $('#about').innerHTML = ABOUT.map(p => `<p>${p}</p>`).join('');
-$('#tabs').innerHTML = ORDER.map(n => `<button type="button" data-go="${n}">${BUILDS[n].name}</button>`).join('');
+$('#tabs').innerHTML = ORDER.map(n => `<button type="button" data-go="${n}">${BUILDS[n].name}</button>`).join('') + PROJECTS.map(p => `<a href="${p.href}">${p.name}</a>`).join('');
 $('#copy').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText('24-1-01500@vsu.edu.ph'); ok = true } catch { } $('#said').textContent = ok ? 'Copied' : 'Please select and copy the address above' };
 
 const unitText = (v, u) => u === 'php' ? '₱' + v.toLocaleString('en-US', { minimumFractionDigits: 2 }) : u === '%' ? v + '%' : `${v} ${u}`;
@@ -41,7 +41,8 @@ function setBuild(n, keep) {
   $$('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.go === n));
   canvas.setAttribute('aria-label', build.label + '. Click a part to zoom in.');
   const rest = ORDER.filter(k => k !== n);
-  pick.innerHTML = rest.map(k => { const b = BUILDS[k]; return `<button type="button" data-go="${k}" style="--i:${b.ink};--a:${b.accent};--o:${b.on};--p:${b.paper};--l:${b.lit}"><b>${b.name}</b><span>${b.pick} ${b.tag}.</span><em>Take it apart</em></button>` }).join('');
+  pick.innerHTML = rest.map(k => { const b = BUILDS[k]; return `<button type="button" data-go="${k}" style="--i:${b.ink};--a:${b.accent};--o:${b.on};--p:${b.paper};--l:${b.lit}"><b>${b.name}</b><span>${b.pick} ${b.tag}.</span><em>Take it apart</em></button>` }).join('')
+    + PROJECTS.map(p => `<a href="${p.href}" draggable="false" style="--i:${p.ink};--a:${p.accent};--o:${p.on};--p:${p.paper}"><img src="${p.picture}" alt="" width="1000" height="1100" loading="lazy" decoding="async" draggable="false"><h2>${p.name}</h2><p>${p.pick}</p><p>${p.status}</p><em>See the story</em></a>`).join('');
   story.querySelectorAll('.closer').forEach(b => b.onclick = () => view?.lookAtStop(b.closest('section').dataset.stop));
   story.querySelectorAll('.moreb').forEach(b => { const t = b.closest('.text'); if (!t.querySelector('.more,.note,.credit')) return b.remove(); b.onclick = () => { const o = t.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Less detail' : 'More detail' } });
   sections = [...story.children]; texts = sections.map(s => s.querySelector('.in')); measure();
@@ -108,7 +109,7 @@ addEventListener('keydown', e => {
 });
 cue.onclick = () => guideTo(G.k + 1);
 function cueUp() { // says what comes next, and fills as you push
-  const k = G.k, near = Math.abs(uOf(scrollY) - k) < .22, show = !!view && near && k < marks.length; cue.classList.toggle('on', show); if (near && k !== G.seen && k < marks.length) { G.seen = k; cue.querySelector('b').textContent = k < build.stops.length ? build.stops[k].name : ORDER.length > 1 ? 'Pick another machine' : 'What I can do for you'; if (k || location.hash.includes('/')) try { history.replaceState(null, '', '#' + name + (k ? '/' + build.stops[k - 1].id : '')) } catch { } } // every stop has its own address to share
+  const k = G.k, near = Math.abs(uOf(scrollY) - k) < .22, show = !!view && near && k < rests.length - 1; cue.classList.toggle('on', show); if (near && k !== G.seen && k < rests.length - 1) { G.seen = k; cue.querySelector('b').textContent = k < build.stops.length ? build.stops[k].name : k < marks.length && pick.children.length ? 'My other projects' : 'What I can do for you'; if (k || /\/|projects/.test(location.hash)) try { history.replaceState(null, '', k < marks.length ? '#' + name + (k ? '/' + build.stops[k - 1].id : '') : '#projects') } catch { } } // every stop has its own address to share
   cue.style.setProperty('--f', G.push > 0 && !moving() ? clamp(G.push / G.need).toFixed(3) : 0);
 }
 
@@ -135,6 +136,9 @@ let idle = 0; addEventListener('scroll', () => { if (!G.on) { G.below = scrollY 
 addEventListener('resize', () => { const below = G.below, k = below < -2 ? G.k : -1; measure(); if (!going) jump(k >= 0 ? yOf(k) : infoTop + below); view?.resize(); run() }); addEventListener('wheel', () => { if (!raf) then = performance.now(); run() }, { passive: true });
 // Smooth wheel scrolling (Lenis). Touch keeps the phone's own scrolling, and the page works without it.
 import('https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.mjs').then(m => { lenis = new m.default({ lerp: .075, wheelMultiplier: .9, autoRaf: false }); measure(); run() }).catch(() => { });
+// A link inside the page wins over a move that is still under way
+document.addEventListener('click', e => { if (e.target.closest?.('a[href^="#"]:not(.see)')) jump(scrollY) }, true);
+addEventListener('pageswap', e => e.viewTransition?.ready.catch(() => { })); // a skipped page fade is not an error
 document.addEventListener('visibilitychange', () => { then = performance.now(); run() });
 document.fonts?.ready.then(() => { measure(); run() });
 const motionBtn = $('#motion'); motionBtn.onclick = () => { motion = !motion; motionBtn.innerHTML = (motion ? 'Pause' : 'Play') + '<span> motion</span>'; run() };
@@ -154,9 +158,9 @@ async function go(n, fromPick, at = 0) {
   body.classList.remove('going', 'land'); fade(false); going = false; run(); const h = at ? sections[at].querySelector('h2') : $('h1'); h.tabIndex = -1; h.focus({ preventScroll: true });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, pick.contains(b)); const a = e.target.closest('a.see'); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); const [n, at] = spot(a.hash); go(n, false, at) } });
-addEventListener('hashchange', () => { const s = spot(location.hash); if (s && (s[0] !== name || s[1])) go(s[0], false, s[1]) });
+addEventListener('hashchange', () => { if (location.hash === '#projects' && pick.children.length) return jump(pickTop); const s = spot(location.hash); if (s && (s[0] !== name || s[1])) go(s[0], false, s[1]) });
 
-const [first, firstStop] = spot(location.hash) || [ORDER[0], 0];
+const [first, firstStop] = spot(location.hash) || [ORDER[0], 0], toPick = location.hash === '#projects'; // '#projects' opens at the other two projects
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 setBuild(first, true); run();
 
@@ -407,7 +411,7 @@ void main(){float y=position.y,c=cos(A.z),s=sin(A.z);
     const r = pick.getBoundingClientRect(); renderer.setClearColor(0, 0); renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear(); if (r.top > 1) { if (r.top < H) { renderer.setScissor(0, H - r.top, W, r.top); renderer.setScissorTest(true) } renderer.render(scene, camera); renderer.setScissorTest(false) }
     dims(S, A, Z, i, j, f, 1 - LL); if (!G.on) hover(S);
     // The next two machines wait in the picker, each in its own world
-    if (r.top < innerHeight) { [...pick.children].forEach(b => side(b.dataset.go, b.getBoundingClientRect(), pickHot === b ? 1 : 0, dt)); }
+    if (r.top < innerHeight) { pick.querySelectorAll('[data-go]').forEach(b => side(b.dataset.go, b.getBoundingClientRect(), pickHot === b ? 1 : 0, dt)); }
     if (motion && !document.hidden) { if (dt < .09) pace += (dt - pace) * .06; slow = pace > .0205 ? slow + 1 : 0; if (slow > 40 && quality > .74 && !G.on && document.hasFocus()) { quality *= .88; slow = -40; resize() } }
     return look !== null || Math.abs(toX - dragX) > .02 || Math.abs(toY - dragY) > .02 || intro < 1 || r.top < innerHeight && Object.values(heat).some(h => h > .001 && h < .999);
   }
@@ -470,17 +474,18 @@ void main(){float y=position.y,c=cos(A.z),s=sin(A.z);
   canvas.addEventListener('pointercancel', () => grab = null); canvas.addEventListener('pointerleave', () => { mouse.on = false; mouse.moved = true; run() });
 
   async function show(n) { const S = machine(n); if (cur) scene.remove(cur.group, cur.floor); cur = S; hot = -1; look = null; L = lookTo = 0; toX = toY = dragX = dragY = 0; slow = -120; scene.add(S.group, S.floor); if (canvas.clientWidth !== W || canvas.clientHeight !== H) resize(); plan(S); draw(.001) }
-  resize(); await show(first); if (firstStop) { jump(marks[firstStop].a); P = was = firstStop } body.classList.add('ready'); fade(false);
+  resize(); await show(first); if (firstStop) { jump(marks[firstStop].a); P = was = firstStop } else if (toPick && pick.children.length) { measure(); jump(pickTop); P = was = goal() } body.classList.add('ready'); fade(false);
   view = {
     draw, resize: () => { resize() }, close,
     // Something on screen moves by itself, so keep drawing; otherwise the page rests and costs nothing
-    live() { if (!motion || !cur) return split || intro < 1; if (split || intro < 1 || look) return true; if (pick.getBoundingClientRect().top < innerHeight) return true; return true }, show: async (n, soft) => { rate = 1; if (soft) spin = (clock * 1.5) % (2 * Math.PI); await show(n) }, expand,
+    live() { if (!motion || !cur) return split || intro < 1; if (split || intro < 1 || look) return true; return pick.getBoundingClientRect().top > 1 || !!pick.querySelector('[data-go]') }, show: async (n, soft) => { rate = 1; if (soft) spin = (clock * 1.5) % (2 * Math.PI); await show(n) }, expand,
     scrolled() { if (look && Math.abs(scrollY - measureNow) > 60) close(); if (Math.abs(goal() - Math.round(goal())) > .25) toX = toY = 0; mouse.moved = true },
     lookAtStop(id) { const s = cur.stops.find(s => s.id === id), p = cur.B.parts.find(p => p[3] === id); openLook(cur.bodies.map((b, i) => (s.closer || s.focus).test(b.id) ? i : -1).filter(i => i >= 0), s.name, s.lead, id) }
   };
   window.still = (p, opt = {}) => { motion = false; motionBtn.innerHTML = 'Play<span> motion</span>'; clock = opt.clock ?? 3; intro = 1; const i = Math.floor(p), m = marks[i], f = p - i; jump(m.a + m.h * f); G.free = 1e12; G.k = Math.round(p); P = was = goal(); tick(performance.now()); return P }; // for checking one moment
   window.stats = () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, quality, dpr: renderer.getPixelRatio(), P, u: G.u, k: G.k, cam: camera.position.toArray(), at: id => cur?.bodies.find(b => b.id === id)?.m.elements.slice(), split: split?.t ?? null });
   run();
+  setTimeout(() => pick.querySelectorAll('img').forEach(i => { i.loading = 'eager'; i.decode().catch(() => { }) }), 1200); // the project pictures, before anyone gets there
   // Prepare the other two machines while the visitor reads, a little at a time
   setTimeout(async () => { for (const n of ORDER) if (n !== name) { await loadModel(n); const G = []; let t = performance.now(); for (const s of MODELS[BUILDS[n].model].shapes) { G.push(geometry(s)); if (performance.now() - t > 5) { await new Promise(r => setTimeout(r, 12)); t = performance.now() } } geos[n] = G; machine(n); await new Promise(r => setTimeout(r, 600)); warm.push(n); run() } }, 1500);
 }

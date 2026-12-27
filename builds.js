@@ -105,6 +105,12 @@ export const BUILDS = {
 
 };
 
+// The other projects have pages of their own
+export const PROJECTS = [
+  { name: 'SolaDry', href: 'soladry/', picture: 'pick-soladry.jpg', pick: 'A solar grain dryer for smallholder rice farmers in Leyte.', status: 'First prototype built and demonstrated in July 2026. Regional winner, DA Young Farmers Challenge 2026.', paper: '#ffcd3d', ink: '#1b1705', accent: '#1b1705', on: '#ffcd3d' },
+  { name: 'FLAZMA', href: 'flazma/', picture: 'pick-flazma.jpg', pick: 'Fertilizer from air, made with solar power.', status: 'Concept stage. Nothing is built yet.', paper: '#3b2c47', ink: '#ffffff', accent: '#ffffff', on: '#2c1f38' }
+];
+
 export const SERVICES = [
   ['3D design in Fusion 360', 'Enclosures, brackets, mechanisms and full assemblies, with drawings, a parts list and files ready to print or cut.', 'See how I split a long blade', 'turbine/pieces'],
   ['Electronics prototypes', 'ESP32 and Arduino firmware, sensors, displays, wiring maps, and a case built around the board.'],
@@ -112,7 +118,7 @@ export const SERVICES = [
 ];
 export const ABOUT = [
   "I'm in my third year of Agricultural and Biosystems Engineering at Visayas State University. I'm a DOST-SEI scholar and a Dean's Lister, and the first SolaDry made me a Region VIII champion.",
-  "I'm also designing a solar grain dryer and a fertilizer machine with my teams. I can show you that work in private.",
+  'With my teams, I also work on <a href="soladry/">SolaDry</a>, a solar grain dryer, and <a href="flazma/">FLAZMA</a>, fertilizer from air. You can read both stories here. How the machines work is something I can discuss with you in private.',
   'I work part-time, on Philippine time (UTC+8), in English, Tagalog and Cebuano.',
   'My tools are Fusion 360, ESP32, Arduino, Python and C++. I code with AI assistance.'
 ];
