@@ -42,7 +42,7 @@ function setBuild(n, keep) {
   canvas.setAttribute('aria-label', build.label + '. Click a part to zoom in.');
   const rest = ORDER.filter(k => k !== n);
   pick.innerHTML = rest.map(k => { const b = BUILDS[k]; return `<button type="button" data-go="${k}" style="--i:${b.ink};--a:${b.accent};--o:${b.on};--p:${b.paper};--l:${b.lit}"><b>${b.name}</b><span>${b.pick} ${b.tag}.</span><em>Take it apart</em></button>` }).join('')
-    + PROJECTS.map(p => `<a href="${p.href}" draggable="false" style="--i:${p.ink};--a:${p.accent};--o:${p.on};--p:${p.paper}"><img src="${p.picture}" alt="" width="1000" height="1100" loading="lazy" decoding="async" draggable="false"><h2>${p.name}</h2><p>${p.pick}</p><p>${p.status}</p><em>See it in 3D</em></a>`).join('');
+    + PROJECTS.map(p => `<a href="${p.href}" draggable="false" style="--i:${p.ink};--a:${p.accent};--o:${p.on};--p:${p.paper}"><img src="${p.picture}" alt="" width="1000" height="1100" ${location.hash === '#projects' ? 'decoding="sync"' : 'loading="lazy" decoding="async"'} draggable="false"><h2>${p.name}</h2><p>${p.pick}</p><p>${p.status}</p><em>See it in 3D</em></a>`).join('');
   story.querySelectorAll('.closer').forEach(b => b.onclick = () => view?.lookAtStop(b.closest('section').dataset.stop));
   story.querySelectorAll('.moreb').forEach(b => { const t = b.closest('.text'); if (!t.querySelector('.more,.note,.credit')) return b.remove(); b.onclick = () => { const o = t.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Less detail' : 'More detail' } });
   sections = [...story.children]; texts = sections.map(s => s.querySelector('.in')); measure();
@@ -158,6 +158,9 @@ async function go(n, fromPick, at = 0) {
   body.classList.remove('going', 'land'); fade(false); going = false; run(); const h = at ? sections[at].querySelector('h2') : $('h1'); h.tabIndex = -1; h.focus({ preventScroll: true });
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go, pick.contains(b)); const a = e.target.closest('a.see'); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); const [n, at] = spot(a.hash); go(n, false, at) } });
+if (location.hash === '#projects') PROJECTS.forEach(p => { new Image().src = p.picture }); // coming back to the choice: fetch its pictures first
+// Leaving for SolaDry or FLAZMA: remember this spot, so the browser's own Back button returns to the choice too
+pick.addEventListener('click', e => { if (e.target.closest('a[href]')) history.replaceState(null, '', '#projects') });
 addEventListener('hashchange', () => { if (location.hash === '#projects' && pick.children.length) return jump(pickTop); const s = spot(location.hash); if (s && (s[0] !== name || s[1])) go(s[0], false, s[1]) });
 
 const [first, firstStop] = spot(location.hash) || [ORDER[0], 0], toPick = location.hash === '#projects'; // '#projects' opens at the other two projects
