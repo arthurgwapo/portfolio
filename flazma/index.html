@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>FLAZMA: fertilizer from air, by a student team in Leyte</title>
+<meta name="claude:search" content="FLAZMA is a concept-stage student project from Leyte, Philippines, that aims to make liquid nitrogen fertilizer from air and water with solar power, close to the farms that need it. This page explains how lightning feeds plants, what urea has cost farmers since 2021, where the project honestly stands, and who the team is looking for. Led by Arthur Jay C. Javier of team Innov8.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Lightning turns air into plant food. FLAZMA is a student project that aims to do the same with solar power, near the farm.">
+<meta name="theme-color" content="#150c1c">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FLAZMA: fertilizer from air">
+<meta property="og:description" content="Farmers buy what lightning makes for free. A student project that aims to make nitrogen fertilizer from air and water with solar power.">
+<meta property="og:url" content="https://arthurgwapo.github.io/portfolio/flazma/">
+<meta property="og:image" content="https://arthurgwapo.github.io/portfolio/flazma/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lightning striking a flooded crop field at night">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FLAZMA: fertilizer from air">
+<meta name="twitter:description" content="Farmers buy what lightning makes for free.">
+<meta name="twitter:image" content="https://arthurgwapo.github.io/portfolio/flazma/share.jpg">
+<link rel="canonical" href="https://arthurgwapo.github.io/portfolio/flazma/">
+<style>@view-transition{navigation:auto}</style>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800&family=Sofia+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="family.css">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="guide.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" crossorigin>
+<script>
+// lay the page out for the scene at once, so nothing jumps when it arrives
+if (window.WebGL2RenderingContext) document.documentElement.classList.add('gl');
+</script>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" } }
+</script>
+<script type="module" src="app.js" onerror="document.documentElement.classList.remove('gl'); document.querySelector('.sky').classList.add('still')"></script>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+
+<div class="sky" aria-hidden="true"><canvas id="scene"></canvas></div>
+
+<header class="bar"><a class="me" href="../">Arthur Jay C. Javier</a><nav aria-label="Projects"><a href="../">Wind turbine</a><a href="../soladry/">SolaDry</a><a href="../flazma/" aria-current="page">FLAZMA</a></nav><button id="motion" type="button">Pause<span> motion</span></button><a class="hire" href="#contact">Contact</a></header>
+
+<main>
+  <section class="stop opening waits" id="top" data-s="0">
+    <div class="pin">
+      <div class="words">
+        <h1>Farmers buy what lightning makes for free.</h1>
+        <p class="lead">FLAZMA is a student project that aims to make nitrogen fertilizer from air and water with solar power, near the farms that need it.</p>
+        <button type="button" id="strike" class="strike">Strike</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop" id="story" data-s="1">
+    <div class="pin">
+      <div class="words">
+        <h2>Most of the air is nitrogen.</h2>
+        <p>Of every 100 molecules around you, about 78 are nitrogen. They are the pale pairs. The dark pairs are oxygen.</p>
+        <p>Every crop needs nitrogen to grow. But each pair holds together so tightly that plants cannot use it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop waits" data-s="1.92">
+    <div class="pin">
+      <div class="words">
+        <h2>Lightning breaks the pairs.</h2>
+        <p>A bolt is hot enough to pull some of them apart. The loose atoms join again as something new: nitrogen tied to oxygen.</p>
+        <p>From here on, green marks the nitrogen a plant can use.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop right" data-s="2.9">
+    <div class="pin">
+      <div class="words">
+        <h2>Rain carries it down to the roots.</h2>
+        <p>In rainwater it becomes nitrate. The roots drink it, and pale leaves turn deep green. But storms bring only a small part of what a crop needs, and nobody can order one.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop price" data-s="3.37">
+    <div class="pin">
+      <div class="words">
+        <h2>So farmers buy it by the bag, at whatever it costs.</h2>
+        <figure>
+          <div class="chart" role="img" aria-label="Price of a 50 kilogram bag of prilled urea in Leyte. October 2021: 1,602.50 pesos. June 2022: 2,922.41 pesos, up 82.4 percent in under nine months. 28 September to 2 October 2026: 2,489.45 pesos.">
+            <div class="stem one" style="--at:0;--php:1602.50"><p><b>Php 1,602.50</b><span>Oct 2021</span></p></div>
+            <div class="stem two" style="--at:8;--php:2922.41"><p><b>Php 2,922.41</b><span>June 2022, up 82.4% in under nine months</span></p></div>
+            <div class="stem three" style="--at:60;--php:2489.45"><p><b>Php 2,489.45</b><span>Sept 28 to Oct&nbsp;2,&nbsp;2026</span></p></div>
+          </div>
+          <figcaption>Prilled urea in Leyte, price per 50-kg bag. Heights start at zero. Source: Fertilizer and Pesticide Authority (FPA).</figcaption>
+        </figure>
+        <p class="imports">About 90% of the country's fertilizer is imported (FPA, 2021).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop idea waits" data-s="4.15">
+    <div class="pin">
+      <div class="words">
+        <h2>Do what lightning does, small, with sunlight, near the farm.</h2>
+        <p>That is the whole idea: a solar-powered system to make liquid nitrogen fertilizer from air and water, so farmers can dose it from the drums they already use.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop status" data-s="4.85">
+    <div class="pin">
+      <div class="words">
+        <h2>Nothing is built yet.</h2>
+        <p>FLAZMA is at concept stage. It is not cheaper than urea today.</p>
+        <p>Next we measure three things: the energy it needs, whether it is safe, and how crops respond. If it fails, we stop.</p>
+        <p>The first electric-arc fertilizer process worked in 1903 (Travis, 2015). The science is not new. The fit for smallholders is.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="earth" id="contact">
+    <div class="earth-in">
+      <h2>What we need to find out</h2>
+      <ul class="needs">
+        <li><b>A faculty mentor</b> for the high-voltage work</li>
+        <li><b>A partner lab</b> to analyse nitrate</li>
+        <li><b>Funding</b> for components</li>
+        <li><b>A farmers' association</b> to host a pilot</li>
+      </ul>
+      <div class="talk">
+        <p class="ask">I am Arthur Jay C. Javier, and I lead this project. If you are one of these, or know one, write to me.</p>
+        <p><a class="go" href="mailto:24-1-01500@vsu.edu.ph?subject=FLAZMA">Email me about FLAZMA</a></p>
+        <p class="mail">24-1-01500@vsu.edu.ph</p>
+        <p>How it works is not public yet. Ask me and I can discuss it privately.</p>
+        <p class="more"><a href="../soladry/">See the SolaDry story</a> <a href="../">See my portfolio</a></p>
+      </div>
+      <div class="keep" id="keep" hidden>
+        <p>No two bolts on this page are the same. The last one you made is yours.</p>
+        <button type="button" id="save">Save my bolt as a picture</button>
+        <p class="note" id="saved" role="status"></p>
+      </div>
+      <footer>
+        <p>FLAZMA stands for Fertilizer from Air by Solar Plasma. It is a project of team Innov8, six DOST-SEI scholars from Region VIII in STTP+, led by Arthur Jay C. Javier. Pitched at STTP+ Demo Day, General Santos City, 28 November 2026.</p>
+        <p>The storm, field and molecules on this page are illustrations of nature, not of our system.</p>
+        <p>You have reached the end. <a href="#top">Back to the storm</a></p>
+      </footer>
+    </div>
+  </section>
+</main>
+</body>
+</html>
