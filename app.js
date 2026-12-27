@@ -10,8 +10,8 @@ const phone = () => innerWidth <= 860;
 let name = '', build = null, motion = true, state = null; // state: everything the 3D view needs for the current build
 const story = $('#story'), pick = $('#pick'), info = $('.info'), rail = $('#rail'), card = $('#card'), tip = $('#tip'), svg = $('#dims'), canvas = $('#view'), veil = $('#veil');
 
-$('#services').innerHTML = SERVICES.map(([h, p, see, to]) => `<li><h3>${h}</h3><div><p>${p}</p>${BUILDS[to?.split('/')[0]] ? `<a class="see" href="#${to}">${see}</a>` : ''}</div></li>`).join('');
-$('#about').innerHTML = ABOUT.map(p => `<p>${p}</p>`).join('');
+$('#services').innerHTML = SERVICES.map(([h, does, see, to]) => `<li><h3>${h}</h3><ul>${does.map(d => `<li>${d}</li>`).join('')}</ul>${BUILDS[to?.split('/')[0]] ? `<a class="see" href="#${to}">${see}</a>` : ''}</li>`).join('');
+$('#about').innerHTML = `<p class="intro">${ABOUT.intro}</p><ul class="joined">${ABOUT.joined.map(([h, p]) => `<li><h3>${h}</h3><p>${p}</p></li>`).join('')}</ul>` + ABOUT.more.map(p => `<p>${p}</p>`).join('');
 $('#tabs').innerHTML = ORDER.map(n => `<button type="button" data-go="${n}">${BUILDS[n].name}</button>`).join('') + PROJECTS.map(p => `<a href="${p.href}">${p.name}</a>`).join('');
 $('#copy').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText('24-1-01500@vsu.edu.ph'); ok = true } catch { } $('#said').textContent = ok ? 'Copied' : 'Please select and copy the address above' };
 
@@ -42,7 +42,7 @@ function setBuild(n, keep) {
   canvas.setAttribute('aria-label', build.label + '. Click a part to zoom in.');
   const rest = ORDER.filter(k => k !== n);
   pick.innerHTML = rest.map(k => { const b = BUILDS[k]; return `<button type="button" data-go="${k}" style="--i:${b.ink};--a:${b.accent};--o:${b.on};--p:${b.paper};--l:${b.lit}"><b>${b.name}</b><span>${b.pick} ${b.tag}.</span><em>Take it apart</em></button>` }).join('')
-    + PROJECTS.map(p => `<a href="${p.href}" draggable="false" style="--i:${p.ink};--a:${p.accent};--o:${p.on};--p:${p.paper}"><img src="${p.picture}" alt="" width="1000" height="1100" loading="lazy" decoding="async" draggable="false"><h2>${p.name}</h2><p>${p.pick}</p><p>${p.status}</p><em>See the story</em></a>`).join('');
+    + PROJECTS.map(p => `<a href="${p.href}" draggable="false" style="--i:${p.ink};--a:${p.accent};--o:${p.on};--p:${p.paper}"><img src="${p.picture}" alt="" width="1000" height="1100" loading="lazy" decoding="async" draggable="false"><h2>${p.name}</h2><p>${p.pick}</p><p>${p.status}</p><em>See it in 3D</em></a>`).join('');
   story.querySelectorAll('.closer').forEach(b => b.onclick = () => view?.lookAtStop(b.closest('section').dataset.stop));
   story.querySelectorAll('.moreb').forEach(b => { const t = b.closest('.text'); if (!t.querySelector('.more,.note,.credit')) return b.remove(); b.onclick = () => { const o = t.classList.toggle('open'); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Less detail' : 'More detail' } });
   sections = [...story.children]; texts = sections.map(s => s.querySelector('.in')); measure();

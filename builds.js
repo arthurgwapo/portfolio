@@ -107,18 +107,26 @@ export const BUILDS = {
 
 // The other projects have pages of their own
 export const PROJECTS = [
-  { name: 'SolaDry', href: 'soladry/', picture: 'pick-soladry.jpg', pick: 'A solar grain dryer for smallholder rice farmers in Leyte.', status: 'First prototype built and demonstrated in July 2026. Regional winner, DA Young Farmers Challenge 2026.', paper: '#ffcd3d', ink: '#1b1705', accent: '#1b1705', on: '#ffcd3d' },
-  { name: 'FLAZMA', href: 'flazma/', picture: 'pick-flazma.jpg', pick: 'Fertilizer from air, made with solar power.', status: 'Concept stage. Nothing is built yet.', paper: '#3b2c47', ink: '#ffffff', accent: '#ffffff', on: '#2c1f38' }
+  { name: 'SolaDry', href: 'soladry/', picture: 'pick-soladry.jpg', pick: 'A solar grain dryer for smallholder rice farmers in Leyte.', status: 'First one built in July 2026. Version 2 is a design. Region VIII winner, DA Young Farmers Challenge 2026.', paper: '#ffcd3d', ink: '#1b1705', accent: '#1b1705', on: '#ffcd3d' },
+  { name: 'FLAZMA', href: 'flazma/', picture: 'pick-flazma.jpg', pick: 'Fertilizer from air, made with solar power.', status: 'A design for now. Nothing is built yet.', paper: '#3b2c47', ink: '#ffffff', accent: '#ffffff', on: '#2c1f38' }
 ];
 
+// Each service: heading, bullets, then the words and the address of its example, if there is one
 export const SERVICES = [
-  ['3D design in Fusion 360', 'Enclosures, brackets, mechanisms and full assemblies, with drawings, a parts list and files ready to print or cut.', 'See how I split a long blade', 'turbine/pieces'],
-  ['Electronics prototypes', 'ESP32 and Arduino firmware, sensors, displays, wiring maps, and a case built around the board.'],
-  ['Engineering research', 'Referenced literature summaries, design calculations, test protocols, build guides and data workbooks.', 'See how I sized the drum', 'turbine/ratio']
+  ['3D design in Fusion 360', ['Enclosures and brackets', 'Mechanisms and full assemblies', 'Drawings and a parts list', 'Files ready to print or cut'], 'See how I split a long blade', 'turbine/pieces'],
+  ['Electronics prototypes', ['ESP32 and Arduino firmware', 'Sensors and displays', 'Wiring maps', 'A case built around the board']],
+  ['Engineering research', ['Referenced literature summaries', 'Design calculations', 'Test protocols', 'Build guides and data workbooks'], 'See how I sized the drum', 'turbine/ratio']
 ];
-export const ABOUT = [
-  "I'm in my third year of Agricultural and Biosystems Engineering at Visayas State University. I'm a DOST-SEI scholar and a Dean's Lister, and the first SolaDry made me a Region VIII champion.",
-  'With my teams, I also work on <a href="soladry/">SolaDry</a>, a solar grain dryer, and <a href="flazma/">FLAZMA</a>, fertilizer from air. You can read both stories here. How the machines work is something I can discuss with you in private.',
-  'I work part-time, on Philippine time (UTC+8), in English, Tagalog and Cebuano.',
-  'My tools are Fusion 360, ESP32, Arduino, Python and C++. I code with AI assistance.'
-];
+export const ABOUT = {
+  intro: "I'm Arthur Jay C. Javier, a third-year Agricultural and Biosystems Engineering student at Visayas State University and a DOST-SEI scholar.",
+  joined: [
+    ['DA Young Farmers Challenge 2026', 'Region VIII winner with <a href="soladry/">SolaDry</a>, a solar grain dryer, as part of team AniKultura.'],
+    ['DOST-SEI STTP+', 'I lead team Innov8. We presented <a href="flazma/">FLAZMA</a>, fertilizer from air, at Demo Day in General Santos City in November 2026.'],
+    ['Wind turbine class project', 'I led the team of 22 that built it.']
+  ],
+  more: [
+    'You can see both SolaDry and FLAZMA in 3D on their pages. What is inside them I can discuss with you in private.',
+    'I work part-time, on Philippine time (UTC+8), in English, Tagalog and Cebuano.',
+    'My tools are Fusion 360, ESP32, Arduino, Python and C++. I code with AI assistance.'
+  ]
+};
