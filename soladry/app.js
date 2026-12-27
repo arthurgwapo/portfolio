@@ -11,15 +11,17 @@ const canvas = document.getElementById('world');
 const motionButton = document.getElementById('motion');
 const sunHandle = document.getElementById('sun');
 const reading = document.getElementById('reading');
+const foldButton = document.getElementById('fold');
 const stops = [...document.querySelectorAll('.stop')];
 const themeColour = document.querySelector('meta[name=theme-color]');
 
+const GOLD = '#ffcd45'; // the same yellow as the page
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 // the resting places, in order
-const RAIN = 0, ROAD = 1, WET = 2, DRY = 3, NOW = 4, ASK = 5;
+const RAIN = 0, WET = 2, DRY = 3, MACHINE = 4, NOW = 5, ASK = 6;
 
 const small = Math.min(window.innerWidth, window.innerHeight) < 600;
 
@@ -41,7 +43,7 @@ if (renderer) {
 function plain() {
   root.classList.remove('live', 'guided', 'ready', 'lit');
   root.classList.add('still');
-  motionButton.hidden = sunHandle.hidden = true;
+  motionButton.hidden = sunHandle.hidden = foldButton.parentElement.hidden = true;
   for (const el of document.querySelectorAll('.hold, .words, .reading')) el.style.opacity = '';
 }
 
@@ -129,7 +131,7 @@ function start() {
   scene.add(rain);
 
   // ---------- camera path ----------
-  // one pose for each resting place, and a smooth line between them
+  // one pose for each resting place in the grain, and a smooth line between them
   const gy = ground;
   const P = (pos, look, fov, fog) => [...pos, ...look, fov, Math.log(fog)];
   const wide = [
@@ -187,8 +189,8 @@ function start() {
     camera.aspect = w / h;
     // on a short phone the view looks a little higher, so the words stay clear of the sun
     lift = clamp((860 - h) / 120, 0, 1.3) * 0.75;
-    path = steadyCurve([0, 1, 2, 3, 4, 5], isUpright ? upright.map((k, i) => (i === WET || i === DRY ? k.map((v, c) => (c === 4 ? v + lift : v)) : k)) : wide);
-    placeSun(); edges.reset();
+    path = steadyCurve([RAIN, 1, WET, DRY, NOW, ASK], isUpright ? upright.map((k, i) => (i === WET || i === DRY ? k.map((v, c) => (c === 4 ? v + lift : v)) : k)) : wide);
+    placeSun(); frameMachine(); edges.reset();
     sunHandle.style.setProperty('--d', `${Math.round(Math.max(92, 0.036 / Math.tan(eye.fov * Math.PI / 360) * h + 16))}px`);
     drawn = -1; wake();
   }
@@ -249,10 +251,10 @@ function start() {
     around.groundColor.setRGB(0.62 * w, 0.40 * w, 0.10 * w);
 
     // shadows are only redrawn when the sun or the place has changed
-    const nearLast = u > 4.5;
+    const nearLast = u > 5.5;
     focus.copy(nearLast ? lastPlace : midPlace);
     const reachBox = nearLast ? 9 : 30;
-    if (reach > 0 && (lastSun.angleTo(sunDir) > (moving && dry < 1 ? 0.018 : 0.001) || lastFocus.distanceTo(focus) > 0.5)) {
+    if (shown === scene && reach > 0 && (lastSun.angleTo(sunDir) > (moving && dry < 1 ? 0.018 : 0.001) || lastFocus.distanceTo(focus) > 0.5)) {
       lastSun.copy(sunDir); lastFocus.copy(focus);
       const dir = tmp.set(sunDir.x * 1.6 + 0.35, 0.2 + sunDir.y * 1.2, sunDir.z * 0.42).normalize();
       sunLight.target.position.copy(focus);
@@ -279,6 +281,84 @@ function start() {
     rain.position.copy(camera.position);
     rain.material.uniforms.uBox.value = clamp(camera.position.y * 1.5, 5, 34);
   }
+
+  // ---------- the machine ----------
+  // It has its own small scene, drawn in place of the grain. Between the two, the picture is plain gold.
+  const FADE = [0.2, 0.4, 0.5, 0.45, 0.57, 0.7]; // on the way in: from, all gold, clear. On the way out: the same
+  const veil = new THREE.MeshBasicMaterial({ color: GOLD, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false });
+  veil.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition = vec4(position, 1.0); gl_Position = vec4(position.xy, 0.0, 1.0);');
+  };
+  const veils = [];
+  function addVeil(to) {
+    const v = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), veil);
+    v.frustumCulled = false; v.renderOrder = 99; to.add(v); veils.push(v);
+  }
+  addVeil(scene);
+  let stage = null, shown = scene, eyes = camera, since = 1; // since: runs from 0 to 1 if the machine is ready late and has to fade in
+  function choose(u, dt) {
+    let gold = 0; shown = scene; eyes = camera;
+    if (stage && u > DRY && u < NOW) {
+      const [a, b, c, d, e, f] = FADE, k = u - DRY, n = u - MACHINE, inside = k >= b && n < e;
+      gold = k < 1 ? smooth(a, b, k) * (1 - smooth(b, c, k)) : smooth(d, e, n) * (1 - smooth(e, f, n));
+      if (inside && since < 1) { since = Math.min(1, since + dt / 0.8); gold = Math.max(gold, 1 - Math.abs(2 * since - 1)); }
+      if (inside && since >= 0.5) { shown = stage.scene; eyes = stage.camera; }
+    } else since = 1;
+    if (stage && shown === scene) stage.leave();
+    veil.opacity = gold;
+    for (const v of veils) v.visible = gold > 0;
+  }
+  // the machine takes the room its words leave free
+  const place = stops[MACHINE];
+  function frameMachine() {
+    if (!stage) return;
+    const s = place.querySelector('.say').getBoundingClientRect();
+    stage.fit(viewW, viewH, !root.classList.contains('guided') ? { left: viewW > viewH ? viewW * 0.46 : 0, right: viewW - 16, top: 70, bottom: viewW > viewH ? viewH - 16 : viewH * 0.54 }
+      : isUpright ? { left: -10, right: viewW - 22, top: 66, bottom: s.top - 8 }
+        : { left: s.right + 20, right: viewW - 28, top: 78, bottom: window.innerHeight - 118 });
+  }
+  async function bringMachine() {
+    const { makeStage } = await import('./stage.js');
+    const made = await makeStage({ renderer, environment: scene.environment, small, at: MACHINE });
+    addVeil(made.scene);
+    made.fit(viewW, viewH, { left: 0, right: viewW, top: 0, bottom: viewH });
+    try { await renderer.compileAsync(made.scene, made.camera); } catch { /* drawing will prepare it instead */ }
+    // draw it a few parts at a time, each time covered by the picture the visitor is looking at
+    for (let n = 6, all = false; !all; n += 6) {
+      do await wait(); while (g.on || drag);
+      all = made.reveal(n);
+      for (const v of veils) v.visible = true;
+      if (all) renderer.render(scene, camera);
+      renderer.render(made.scene, made.camera);
+      drawn = stamp = -1; draw(g.u);
+    }
+    stage = made; since = g.u > DRY && g.u < NOW ? 0 : 1;
+    stage.onAim((folded) => { foldButton.textContent = folded ? 'Open it' : 'Fold it'; });
+    foldButton.addEventListener('click', () => { stage.toggle(); drawn = -1; wake(); });
+    foldButton.parentElement.hidden = false; place.classList.add('turns');
+    frameMachine(); drawn = stamp = -1; wake();
+  }
+  document.fonts?.ready.then(() => { frameMachine(); drawn = -1; });
+
+  // a sideways drag turns it, and an upright swipe still moves the page
+  let hand = null;
+  place.addEventListener('pointerdown', (e) => {
+    if (e.button || shown === scene || e.target.closest('.say')) return;
+    hand = { id: e.pointerId, x: e.clientX, y: e.clientY, turns: e.pointerType === 'mouse' };
+    if (hand.turns) e.preventDefault();
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== hand?.id) return;
+    const dx = e.clientX - hand.x, dy = e.clientY - hand.y;
+    if (!hand.turns) {
+      if (Math.hypot(dx, dy) < 8) return;
+      if (Math.abs(dy) > Math.abs(dx)) { hand = null; return; }
+      hand.turns = true;
+    }
+    stage.turn(dx * Math.PI / Math.max(360, viewW * 0.6)); hand.x = e.clientX;
+    drawn = -1; wake();
+  });
+  for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, () => { hand = null; });
 
   // ---------- words ----------
   // A part's words are whole at its resting place. The old ones are gone before the new ones come in.
@@ -362,19 +442,24 @@ function start() {
   // ---------- smooth edges, for free ----------
   // Computers draw without edge smoothing while anything moves. Once the picture is still,
   // a few more drawings, each shifted by less than a pixel, are averaged into one clean picture.
-  const edges = small ? { reset() { }, step: () => false, warm() { } } : makeEdges(renderer, scene, camera);
+  // Phones already draw smooth edges, and only need this once they had to step down.
+  const edges = makeEdges(renderer, () => [shown, eyes], () => !small || quality < 1.4);
 
   // ---------- draw ----------
   let raf = 0, last = 0, drawn = -1, stamp = -1, ready = false, slow = 0, count = 0, heavy = 0;
   const raining = () => moving && shared.uRain.value > 0.01;
+  const folding = () => since < 1 || (shown !== scene && stage.busy());
   const settle = (u) => (Math.abs(u - Math.round(u)) < 0.002 ? Math.round(u) : u);
 
   function draw(u) {
     u = settle(u);
     const now = document.timeline.currentTime ?? performance.now();
     if (now === stamp && u === drawn) return; // this frame is already drawn
-    const same = u === drawn && !raining();
+    const same = u === drawn && !raining() && !folding();
     if (!same) {
+      const step = Math.min((now - last) / 1000 || 0.016, 0.05);
+      choose(u, step);
+      if (shown !== scene) stage.pose(u, step, moving, calmer.matches);
       update(u); write(u);
       if (moving) shared.uTime.value += Math.min((now - last) / 1000 || 0.016, 0.1) * (calmer.matches ? 0.55 : 1);
     }
@@ -392,7 +477,7 @@ function start() {
         slow = 0; count = 0;
       }
     }
-    renderer.render(scene, camera);
+    renderer.render(shown, eyes);
     return true;
   }
   // The guide draws while the page moves. This loop draws the rest: falling rain, and clean edges once still.
@@ -400,7 +485,7 @@ function start() {
     raf = 0;
     if (document.hidden || !ready || !root.classList.contains('live')) return;
     const more = g.on ? false : draw(g.u);
-    if (raining() || more) raf = requestAnimationFrame(loop);
+    if (raining() || folding() || more) raf = requestAnimationFrame(loop);
   }
   function wake() { if (!raf) raf = requestAnimationFrame(loop); }
 
@@ -412,8 +497,8 @@ function start() {
   resize(true);
   g = guide({
     rests,
-    legs: [2, 2.3, 3.2, 1.5, 2.2],
-    names: ['The rain', 'The road', 'Wet grain', 'Dry grain', 'So far', 'Contact'],
+    legs: [2, 2.3, 3.2, 3.4, 3.2, 2.2],
+    names: ['The rain', 'The road', 'Wet grain', 'Dry grain', 'The machine', 'So far', 'Contact'],
     enabled: isGuided, quick: () => !moving,
     frame: (y, u) => {
       const past = y > rests()[ASK] + 40;
@@ -452,7 +537,7 @@ function start() {
     fields.road.visible = fields.hills.visible = hills.visible = dryGrain.visible = rain.visible = true;
     for (const t of fields.road.children) t.visible = true;
     try { await renderer.compileAsync(scene, camera); } catch { /* drawing will prepare them instead */ }
-    for (const u of [0, 1, 2, 2.4, 3, 4, 4.6, 5]) {
+    for (const u of [0, 1, 2, 2.4, 3, 4.7, 5, 5.6, 6]) {
       update(u);
       if (u === 0) { // send every shape to the graphics chip
         for (const [o] of everything) { o.frustumCulled = false; o.visible = true; }
@@ -468,11 +553,13 @@ function start() {
     lastFocus.set(1e6, 0, 0);
     ready = true; drawn = stamp = -1; draw(g.u);
     root.classList.add('ready'); wake();
+    // without the machine, its words still read well over the grain
+    bringMachine().catch((e) => console.warn('The 3D machine could not be shown.', e));
   })();
 }
 
 // Average a few slightly shifted drawings of a still picture.
-function makeEdges(renderer, scene, camera) {
+function makeEdges(renderer, current, needed) {
   const SHIFTS = [[0.06, -0.19], [-0.19, 0.31], [0.31, 0.44], [-0.44, -0.06], [0.44, 0.06], [-0.31, -0.44], [0.19, -0.31], [-0.06, 0.19]];
   const size = new THREE.Vector2(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), stage = new THREE.Scene(), flat = new THREE.Camera();
   quad.frustumCulled = false; stage.add(quad);
@@ -484,13 +571,14 @@ function makeEdges(renderer, scene, camera) {
   const blend = paste({ transparent: true }), show = paste({});
   let taken = null, sum = null, n = 0;
   function step() {
-    if (n >= SHIFTS.length) return false;
+    if (n >= SHIFTS.length || !needed()) return false;
     renderer.getDrawingBufferSize(size);
     if (!sum || sum.width !== size.x || sum.height !== size.y) {
       sum?.dispose(); taken?.dispose();
       sum = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, depthBuffer: false });
       taken = new THREE.FramebufferTexture(size.x, size.y);
     }
+    const [scene, camera] = current();
     camera.setViewOffset(size.x, size.y, SHIFTS[n][0], SHIFTS[n][1], size.x, size.y);
     renderer.render(scene, camera);
     camera.clearViewOffset();

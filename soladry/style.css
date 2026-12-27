@@ -26,6 +26,7 @@ main:focus { outline: 0; }
 .guided [data-stop=road] { height: 140vh; }
 .guided [data-stop=sun] { height: 190vh; }
 .guided [data-stop=calm], .guided [data-stop=now] { height: 120vh; }
+.guided [data-stop=machine] { height: 170vh; }
 .guided [data-stop=ask] { margin-top: -120vh; height: calc(120vh + 100vh); height: calc(120vh + 100dvh); pointer-events: none; }
 .guided [data-stop=ask] .hold { position: sticky; top: 0; }
 .guided .twin { visibility: hidden; } /* the counting number is already in this place */
@@ -75,6 +76,13 @@ a:hover { text-decoration-thickness: 4px; }
 [data-stop=sun] p:not(.reading) { max-width: 27em; }
 [data-stop=calm] p:not(.reading) { max-width: 31em; }
 .say .reading + .words { margin-top: 30px; }
+/* the machine stands to the right of its words, or above them on a phone */
+[data-stop=machine] { touch-action: pan-y; }
+.live .turns { cursor: grab; }
+.live .turns:active { cursor: grabbing; }
+[data-stop=machine] .say { margin-block: auto; width: min(29rem, 29vw); cursor: auto; }
+.say .folds { margin-top: 28px; }
+#fold { border: 0; min-width: 7.2em; justify-content: center; font-family: inherit; cursor: pointer; }
 [data-stop=now] .say { max-width: min(58rem, 64vw); }
 dl > div { display: grid; grid-template-columns: 6.2em 1fr; gap: 0 1em; }
 dl > div + div { margin-top: 12px; }
@@ -89,6 +97,7 @@ dd { margin: 0; }
   background: var(--accent); color: var(--on); font-size: 20px; font-weight: 800; text-decoration: none; transition: transform .2s;
 }
 .button:hover { transform: scale(1.04); }
+.say .home { margin-top: 24px; }
 .more { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .more a, footer a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 
@@ -116,6 +125,7 @@ footer {
 @media (max-width: 860px), (max-aspect-ratio: 1/1) {
   .stop .say, [data-stop=now] .say { max-width: none; }
   [data-stop=road] .say { margin-block: 0 auto; }
+  [data-stop=machine] .say { width: auto; margin-block: auto 0; }
 }
 @media (max-width: 860px) {
   :root { --foot: 76px; }
@@ -127,6 +137,8 @@ footer {
   .reading { font-size: clamp(110px, min(41vw, 18.5vh), 330px); }
   .say .reading + .words { margin-top: 18px; }
   dl > div { grid-template-columns: 1fr; }
+  .say .folds { margin-top: 14px; }
+  #fold { min-height: 48px; padding: 8px 24px 10px; font-size: 18px; }
   #sun span { font-size: 16px; left: auto; right: 100%; bottom: auto; top: 50%; transform: translateY(-50%); }
 }
 /* short windows: the page flows, and words take the room they need */
@@ -135,4 +147,11 @@ footer {
   .reading { font-size: clamp(110px, 40vh, 200px); }
   #sun span { left: 100%; right: auto; bottom: auto; top: 50%; transform: translateY(-50%); }
   .bar nav a, .bar #motion { color: inherit; }
+}
+/* beside the machine when the short window is wide, under it when it is narrow */
+@media (max-height: 540px) and (min-aspect-ratio: 1/1) {
+  [data-stop=machine] .say { width: 42vw; margin-block: auto; }
+}
+@media (max-height: 540px) and (max-aspect-ratio: 1/1) {
+  .live [data-stop=machine] .hold { padding-top: 56vh; }
 }
