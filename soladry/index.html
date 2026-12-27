@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SolaDry, a solar grain dryer project from Leyte</title>
+<meta name="claude:search" content="SolaDry is a solar grain dryer project for smallholder rice farmers in Leyte, Philippines, by student engineers at Visayas State University. This page explains why wet palay is a problem and where the project stands. A first working prototype was shown in July 2026 and a next version is being designed.">
+<meta name="description" content="SolaDry is a solar grain dryer project for smallholder rice farmers in Leyte, by student engineers at Visayas State University.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2327">
+<link rel="canonical" href="https://arthurgwapo.github.io/portfolio/soladry/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arthurgwapo.github.io/portfolio/soladry/">
+<meta property="og:title" content="SolaDry: sun for the grain, cover from the rain">
+<meta property="og:description" content="A solar grain dryer project for smallholder rice farmers in Leyte, Philippines.">
+<meta property="og:image" content="https://arthurgwapo.github.io/portfolio/soladry/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A large golden grain of palay standing in a field of dry grain under a bright yellow sky.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SolaDry: sun for the grain, cover from the rain">
+<meta name="twitter:description" content="A solar grain dryer project for smallholder rice farmers in Leyte, Philippines.">
+<meta name="twitter:image" content="https://arthurgwapo.github.io/portfolio/soladry/share.jpg">
+<style>@view-transition{navigation:auto}</style>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800&family=Sofia+Sans:wght@400..800&display=swap">
+<link rel="stylesheet" href="family.css">
+<link rel="stylesheet" href="style.css">
+<noscript><style>[data-stop=rain] { background: #1b2327 url(still.jpg) center / cover; }</style></noscript>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js" } }
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js">
+<link rel="modulepreload" href="guide.js">
+<link rel="modulepreload" href="grain.js">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<header class="bar"><a class="me" href="../">Arthur Jay C. Javier</a><nav aria-label="Projects"><a href="../">Wind turbine</a><a href="../soladry/" aria-current="page">SolaDry</a><a href="../flazma/">FLAZMA</a></nav><button id="motion" type="button" hidden>Pause<span> motion</span></button><a class="hire" href="#contact">Contact</a></header>
+
+<main id="story" tabindex="-1">
+  <section class="stop wet" id="top" data-stop="rain" aria-labelledby="h-rain">
+    <div class="hold">
+      <div class="say">
+        <p class="name">SolaDry</p>
+        <h1 id="h-rain">Sun for the grain. Cover from the rain.</h1>
+        <p>SolaDry is a solar grain dryer project for smallholder rice farmers in Leyte, Philippines, by student engineers at Visayas State University.</p>
+        <p class="quiet moves">Scroll, and this page dries.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop wet" data-stop="road" aria-labelledby="h-road">
+    <div class="hold">
+      <div class="say">
+        <h2 id="h-road">A road is not a dryer.</h2>
+        <p>Palay is unhusked rice. Much of it is dried on roads and pavement, open to rain, birds, rodents and vehicles.</p>
+        <p><strong>16.47% of paddy is lost</strong> between harvest and milling in the Philippines. Drying is the largest single stage, at 5.86%.</p>
+        <p class="quiet">Sources: 16.47% from Salvador et al., 2012, reported by PHilMech; 5.86% from PHilMech. <span class="moves">The same 16.47% of the grains in this picture wash away as you scroll.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop wet" data-stop="sun" aria-labelledby="h-sun">
+    <div class="hold">
+      <div class="say">
+        <p class="reading"><span id="reading">24%</span></p>
+        <div class="words">
+          <h2 id="h-sun">Sunlight takes the water out.</h2>
+          <p>Palay often comes in at around 24% moisture. It must be dried to about 14% to store safely.</p>
+          <p class="quiet moves">The moving number is an illustration, not data from SolaDry.</p>
+        </div>
+      </div>
+    </div>
+    <button id="sun" type="button" role="slider" data-free aria-label="Height of the sun. Raising it dries the grain." aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span>Drag the sun up</span></button>
+  </section>
+
+  <section class="stop dry" data-stop="calm" aria-labelledby="h-calm">
+    <div class="hold">
+      <div class="say">
+        <p class="reading twin" aria-hidden="true">14%</p>
+        <div class="words">
+          <h2 id="h-calm">At 14%, rice can wait.</h2>
+          <p>That is what SolaDry is for: palay dried with sunlight and kept under cover, so a farmer’s harvest does not have to sit on the road.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop dry" data-stop="now" aria-labelledby="h-now">
+    <div class="hold">
+      <div class="say">
+        <h2 id="h-now">The first one is built. The next is being designed.</h2>
+        <dl>
+          <div><dt>July 2026</dt><dd>A first working prototype was built and demonstrated at Visayas State University by team AniKultura.</dd></div>
+          <div><dt>2026</dt><dd>Regional winner for Region VIII in the DA Young Farmers Challenge.</dd></div>
+          <div><dt>Now</dt><dd>We are working on the next version. Its details are not public yet.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="stop dry" data-stop="ask" id="contact" aria-labelledby="h-ask">
+    <div class="hold">
+      <div class="say">
+        <h2 id="h-ask">Want to know more?</h2>
+        <p>How it works is not public yet. Ask me and I can discuss it privately.</p>
+        <p class="mail"><a class="button" href="mailto:24-1-01500@vsu.edu.ph?subject=SolaDry">Email me about SolaDry</a> <span>24-1-01500@vsu.edu.ph</span></p>
+        <p class="more"><a href="../flazma/">Read the FLAZMA story</a> <a href="../">See my portfolio</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>SolaDry is a project of team AniKultura at Visayas State University in Leyte, Philippines.</p>
+  <p><a href="#top">Back to the top</a></p>
+</footer>
+</body>
+</html>
